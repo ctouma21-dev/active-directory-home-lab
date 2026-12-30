@@ -2,7 +2,7 @@
 
 **Created by:** Charbel Touma
 
-A hands-on home lab that sets up and manages a Windows domain for a simulated small business. The business is made up. However, I configured servers, accounts, policies, and ran into real problems that I got to fix. Below is more info on my project! Thank you for reading
+A hands-on home lab that sets up and manages a Windows domain for a simulated small business. The business is made up. However, I configured servers, accounts, policies, and ran into real problems that I got to fix. Below is more info on my project! Thank you for reading.
 
 ## Problem Statement
 A small business has IT, HR, and Sales staff but no central way to manage them. Every PC has its own local accounts, so there is no single place to add a new hire, reset a password, or shut off access when someone leaves. Password rules can't be enforced across the company, and there is no consistent way to give each department the files it needs.
