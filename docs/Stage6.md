@@ -34,17 +34,17 @@ Created the VM attached to `LabNet`, selected **Windows 11 Pro** explicitly (the
 installer defaults to Home, which cannot join a domain). Installed Windows 11 from the
 mounted ISO.
 
-![Both VMs in VirtualBox Manager](screenshots/stage6/06-01-both-vms-in-manager.png)
+![Both VMs in VirtualBox Manager](../screenshots/Stage6/06-01-BothVMspng.png)
 *DC01 and CLIENT01 both present and attached to the isolated LabNet network.*
 
-![Network adapter on LabNet](screenshots/stage6/06-02-network-labnet-attached.png)
+![Network adapter on LabNet](../screenshots/Stage6/06-02-NATNetwork.png)
 *CLIENT01 Adapter 1 attached to NAT Network LabNet — the single most important setting
 for the client to reach DC01's DHCP and DNS.*
 
-![Windows 11 setup](screenshots/stage6/06-03-windows-setup-language.png)
+![Windows 11 setup](../screenshots/Stage6/06-03-W11-Setup.png)
 *Windows 11 Setup language screen.*
 
-![Installing Windows](screenshots/stage6/06-04-installing-windows-progress.png)
+![Installing Windows](../screenshots/Stage6/06-04-installing-windows-progress.png)
 *Windows 11 installation in progress.*
 
 ### 2. Bypass the Microsoft account requirement
@@ -63,13 +63,13 @@ start ms-cxh:localonly
 This surfaces the hidden **"Create a user for this PC"** local-account form. Created a
 temporary local admin (`labadmin`) used only for the setup and domain-join steps.
 
-![OOBE network screen](screenshots/stage6/06-05-oobe-network-screen.png)
+![OOBE network screen](../screenshots/Stage6/06-05-oobe-network-screen.png)
 *The "Let's connect you to a network" screen — the point at which the bypass is invoked.*
 
-![Local account creation](screenshots/stage6/06-06-oobe-local-account-creation.png)
+![Local account creation](../screenshots/Stage6/06-06-oobe-local-account-creation.png)
 *Local account form surfaced by the bypass — no Microsoft account required.*
 
-![First desktop](screenshots/stage6/06-07-windows11-desktop-first-boot.png)
+![First desktop](../screenshots/Stage6/06-07-windows11-desktop-first-boot.png)
 *Windows 11 desktop, local account, first boot complete.*
 
 > **Concept — three authentication contexts.** The local `labadmin` account is validated
@@ -93,7 +93,7 @@ Connection-specific DNS Suffix  . : corp.lab
 This confirms DORA completed (Discover → Offer → Request → Acknowledge) and that the
 scope handed out the correct router, DNS, and domain-name options.
 
-![DHCP lease](screenshots/stage6/06-08-ipconfig-dhcp-lease.png)
+![DHCP lease](../screenshots/Stage6/06-08-ipconfig-dhcp-lease.png)
 *CLIENT01 received 10.10.10.100 from DC01 with correct DNS (10.10.10.10) and corp.lab
 suffix — the Stage 5 scope verified end to end.*
 
@@ -113,7 +113,7 @@ The bracketed `[10.10.10.10]` confirms DNS resolved the domain name *before* the
 the #1 prerequisite for a successful domain join (Golden Rule #2: DNS is ~80% of AD
 problems).
 
-![Ping corp.lab](screenshots/stage6/06-09-ping-corp-lab.png)
+![Ping corp.lab](../screenshots/Stage6/06-09-ping-corp-lab.png)
 *DNS resolves corp.lab to DC01 and the client can reach it.*
 
 ### 5. Join the domain
@@ -135,14 +135,14 @@ hostname
 CLIENT01
 ```
 
-![Client-side verification](screenshots/stage6/06-12-domain-join-verification.png)
+![Client-side verification](../screenshots/Stage6/06-12-domain-join-verification.png)
 *CLIENT01 reports Domain: corp.lab and the correct hostname.*
 
 **Domain controller side (authoritative):**
 On DC01, `Active Directory Users and Computers → corp.lab → Computers` shows CLIENT01 as
 a Computer object.
 
-![CLIENT01 in ADUC](screenshots/stage6/06-13-client01-in-aduc.png)
+![CLIENT01 in ADUC](../screenshots/Stage6/06-13-client01-in-aduc.png)
 *CLIENT01 visible as a domain member in Active Directory on DC01 — the domain is live.*
 
 > CLIENT01 lands in the default **Computers** container at this stage. It will be moved
@@ -153,7 +153,7 @@ Powered off both VMs and took the `04-client-joined` snapshot on each. Both halv
 domain trust are stateful, so both VMs are snapshotted at the same known-good moment to
 keep them in sync.
 
-![Snapshot 04-client-joined](screenshots/stage6/06-14-snapshot-04-client-joined.png)
+![Snapshot 04-client-joined](../screenshots/Stage6/06-14-snapshot-04-client-joined.png)
 *Snapshot tree showing the full build progression through 04-client-joined.*
 
 ---
@@ -169,7 +169,7 @@ A freshly created CLIENT01 VM hung at a black screen on first boot — no UEFI p
 installed, a *second* black screen appeared at the OOBE phase: the guest was clearly
 running (VirtualBox reported mouse/keyboard integration) but the display would not paint.
 
-![Symptom — black screen](screenshots/stage6/Troubleshooting/01-symptom-black-screen.png)
+![Symptom — black screen](../screenshots/Stage6/Troubleshooting/01-symptom-black-screen.png)
 
 ### Investigation (isolation, simplest causes first)
 1. **Ruled out a corrupt ISO** — mounted the Windows 11 ISO directly in the host; it
@@ -182,9 +182,9 @@ running (VirtualBox reported mouse/keyboard integration) but the display would n
    EFI boot variables. No change.
 4. **Checked the host** for a hypervisor conflict.
 
-![ISO mount verification](screenshots/stage6/Troubleshooting/02-iso-mount-verification.png)
-![VBoxManage storage config](screenshots/stage6/Troubleshooting/03-vboxmanage-storage-config.png)
-![VirtualBox version](screenshots/stage6/Troubleshooting/04-virtualbox-version.png)
+![ISO mount verification](../screenshots/Stage6/Troubleshooting/02-iso-mount-verification.png)
+![VBoxManage storage config](../screenshots/Stage6/Troubleshooting/03-vboxmanage-storage-config.png)
+![VirtualBox version](../screenshots/Stage6/Troubleshooting/04-virtualbox-version.png)
 
 ### Root cause
 `Get-WindowsOptionalFeature` showed **VirtualMachinePlatform: Enabled** on the host. That
@@ -193,7 +193,7 @@ compatibility mode) instead of taking direct control of hardware virtualization.
 mode, VirtualBox 7.2 has known regressions affecting Windows 11 guests — including a boot
 hang at the default 2 vCPU and unreliable display rendering.
 
-![VirtualMachinePlatform enabled](screenshots/stage6/Troubleshooting/05-hyperv-platform-enabled.png)
+![VirtualMachinePlatform enabled](../screenshots/Stage6/Troubleshooting/05-hyperv-platform-enabled.png)
 
 ### Security tradeoff evaluated before remediation
 Confirmed that **HVCI / Memory Integrity** was actively running on the host before
@@ -209,7 +209,7 @@ So disabling `VirtualMachinePlatform` would turn off real, active protections �
 dormant ones. This made it a genuine **risk-acceptance** decision rather than a free
 change.
 
-![DeviceGuard status](screenshots/stage6/Troubleshooting/06-deviceguard-hvci-active.png)
+![DeviceGuard status](../screenshots/Stage6/Troubleshooting/06-deviceguard-hvci-active.png)
 
 ### Resolution
 - **Boot hang:** increased CLIENT01 vCPU from **2 → 4**, which cleared the known 2-vCPU
@@ -224,7 +224,7 @@ change.
   After the host reboot, VirtualBox regained direct hardware virtualization access and
   OOBE rendered correctly.
 
-![CPU set to 4](screenshots/stage6/Troubleshooting/07-cpu-4-setting.png)
+![CPU set to 4](../screenshots/Stage6/Troubleshooting/07-cpu-4-setting.png)
 
 ### Risk management note
 The loss of HVCI/Memory Integrity was accepted as a **time-bounded** trade for the lab

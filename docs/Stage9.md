@@ -39,8 +39,17 @@ Captured the **before** state first — the out-of-the-box Windows defaults, whi
 | Reset lockout counter after | Not Defined | **15** minutes |
 | Allow Administrator account lockout | Not Defined | **Enabled** |
 
-📸 `09-02-password-policy-defaults.png`, `09-03-lockout-policy-defaults.png` (before)
-📸 `09-04-password-policy-configured.png`, `09-05-lockout-policy-configured.png` (after)
+📸 [`09-02-password-policy-defaults.png`](../screenshots/Stage9/09-02-password-policy-defaults.png), [`09-03-lockout-policy-defaults.png`](../screenshots/Stage9/09-03-lockout-policy-defaults.png) (before)
+
+![Password policy defaults](../screenshots/Stage9/09-02-password-policy-defaults.png)
+
+![Lockout policy defaults](../screenshots/Stage9/09-03-lockout-policy-defaults.png)
+
+📸 [`09-04-password-policy-configured.png`](../screenshots/Stage9/09-04-password-policy-configured.png), [`09-05-lockout-policy-configured.png`](../screenshots/Stage9/09-05-lockout-policy-configured.png) (after)
+
+![Password policy configured](../screenshots/Stage9/09-04-password-policy-configured.png)
+
+![Lockout policy configured](../screenshots/Stage9/09-05-lockout-policy-configured.png)
 
 Two details worth knowing:
 
@@ -59,11 +68,15 @@ Edited **Computer Configuration → Policies → Windows Settings → Security S
 - **Message title:** `Authorized Access Only`
 - **Message text:** a notice covering the three legal elements — authorized use only, monitoring, and consent by continuing.
 
-📸 `09-06-logon-banner-gpo-settings.png`
+📸 [`09-06-logon-banner-gpo-settings.png`](../screenshots/Stage9/09-06-logon-banner-gpo-settings.png)
+
+![Logon banner gpo settings](../screenshots/Stage9/09-06-logon-banner-gpo-settings.png)
 
 Confirmed on the **Scope** tab: Link = CORP, Link Enabled = Yes, Enforced = No, Security Filtering = Authenticated Users (universal, which is correct for a banner). Scoped to OU=CORP rather than the domain root as a precision habit — policy goes where it is needed.
 
-📸 `09-01-gpmc-tree.png` (GPMC tree), scope verified on the GPO's Scope tab
+📸 [`09-01-gpmc-tree.png`](../screenshots/Stage9/09-01-gpmc-tree.png) (GPMC tree), scope verified on the GPO's Scope tab
+
+![Gpmc tree](../screenshots/Stage9/09-01-gpmc-tree.png)
 
 **Security+ framing:** a banner is a deterrent and administrative control. It stops nothing technically, but it removes the "I didn't know I wasn't allowed" defense and establishes monitoring consent.
 
@@ -73,13 +86,19 @@ This is where the Stage 8 group work becomes concrete. Three layers:
 
 **3a. The share.** Created `C:\Shares\IT-Share` and shared it as `IT-Share`. At the **share permission** layer, removed `Everyone` and granted `Authenticated Users` Full Control. At the **NTFS** layer, added the domain-local group `SG-Share-IT-RW` with **Modify** (read/write/delete, but not permission-change or ownership). This is the standard pattern: share permissions wide, NTFS does the real enforcement, most-restrictive-wins when both apply.
 
-📸 `09-07-share-permissions.png`, `09-08-ntfs-permissions.png`
+📸 [`09-07-share-permissions.png`](../screenshots/Stage9/09-07-share-permissions.png), [`09-08-ntfs-permissions.png`](../screenshots/Stage9/09-08-ntfs-permissions.png)
+
+![Share permissions](../screenshots/Stage9/09-07-share-permissions.png)
+
+![Ntfs permissions](../screenshots/Stage9/09-08-ntfs-permissions.png)
 
 **3b. The GPO.** Linked `Drive-Map-IT` to `OU=Users` (a *user* setting must reach user accounts). Under **User Configuration → Preferences → Windows Settings → Drive Maps**, created a New Mapped Drive: Action **Create**, Location `\\DC01\IT-Share`, Reconnect **on**, Label `IT Share`, Drive letter **S:**. Used a *Preference* (not a Policy) because mapping a drive is a convenience, not a lockdown — the user can modify it afterward.
 
 **3c. Item-level targeting.** On the **Common** tab, enabled Item-level targeting → condition "the user is a member of the security group **CORP\SG-IT-Staff**." The condition resolves against the group's immutable **SID**, so it survives a rename. This is what lets one GPO serve many departments: each drive item is targeted at its own role group.
 
-📸 `09-09-drive-map-targeting.png`
+📸 [`09-09-drive-map-targeting.png`](../screenshots/Stage9/09-09-drive-map-targeting.png)
+
+![Drive map targeting](../screenshots/Stage9/09-09-drive-map-targeting.png)
 
 **The full AGDLP chain, end to end:**
 
@@ -100,11 +119,15 @@ To demonstrate a *restriction* (the contrast to the convenience features above) 
 
 Creating `test.user` produced a useful side-effect: the first password attempt was **rejected** by the new 14-character policy from step 1 — live proof the password baseline works. A compliant password was then accepted.
 
-📸 `09-10-test-ou-and-user.png`
+📸 [`09-10-test-ou-and-user.png`](../screenshots/Stage9/09-10-test-ou-and-user.png)
+
+![Test ou and user](../screenshots/Stage9/09-10-test-ou-and-user.png)
 
 Linked `Restrict-ControlPanel` to OU=Test and enabled **User Configuration → Policies → Administrative Templates → Control Panel → "Prohibit access to Control Panel and PC settings."** A *Policy* (enforced) and a *User* setting (follows the user) — the opposite half of the GPO from the password policy, which was a Computer setting.
 
-📸 `09-11-control-panel-restriction.png`
+📸 [`09-11-control-panel-restriction.png`](../screenshots/Stage9/09-11-control-panel-restriction.png)
+
+![Control panel restriction](../screenshots/Stage9/09-11-control-panel-restriction.png)
 
 ---
 
@@ -114,12 +137,22 @@ Every GPO was verified by its actual behavior on the client, not just by its pre
 
 | What | Result | Evidence |
 |---|---|---|
-| Logon banner | Appeared at the lock screen on first boot, full title + text | 📸 `09-12-logon-banner-client.png` |
-| Mapped drive (jane.doe) | `S:` present, labeled "IT Share", pointing at `\\DC01\IT-Share` | 📸 `09-13-mapped-drive-client.png` |
-| Drive write access (jane.doe) | Created a test file inside `S:` — no access-denied, proving Modify (NTFS) is real | 📸 `09-13b-drive-write-test.png` |
-| Control Panel block (test.user) | "This operation has been cancelled due to restrictions in effect on this computer." | 📸 `09-14-control-panel-blocked.png` |
-| Mapped drive (test.user) | **No `S:` drive** — correct, she is not in SG-IT-Staff (negative test) | 📸 `09-16-no-drive-test-user.png` |
+| Logon banner | Appeared at the lock screen on first boot, full title + text | 📸 [`09-12-logon-banner-client.png`](../screenshots/Stage9/09-12-logon-banner-client.png) |
+| Mapped drive (jane.doe) | `S:` present, labeled "IT Share", pointing at `\\DC01\IT-Share` | 📸 [`09-13-mapped-drive-client.png`](../screenshots/Stage9/09-13-mapped-drive-client.png) |
+| Drive write access (jane.doe) | Created a test file inside `S:` — no access-denied, proving Modify (NTFS) is real | 📸 [`09-13b-drive-write-test.png`](../screenshots/Stage9/09-13b-drive-write-test.png) |
+| Control Panel block (test.user) | "This operation has been cancelled due to restrictions in effect on this computer." | 📸 [`09-14-control-panel-blocked.png`](../screenshots/Stage9/09-14-control-panel-blocked.png) |
+| Mapped drive (test.user) | **No `S:` drive** — correct, she is not in SG-IT-Staff (negative test) | 📸 [`09-16-no-drive-test-user.png`](../screenshots/Stage9/09-16-no-drive-test-user.png) |
 | Resultant policy | `gpresult` confirms applied vs. filtered GPOs per user | 📸 `09-15-gpresult.png`, `gpo/gpresult-testuser.html` |
+
+![Logon banner client](../screenshots/Stage9/09-12-logon-banner-client.png)
+
+![Mapped drive client](../screenshots/Stage9/09-13-mapped-drive-client.png)
+
+![Drive write test](../screenshots/Stage9/09-13b-drive-write-test.png)
+
+![Control panel blocked](../screenshots/Stage9/09-14-control-panel-blocked.png)
+
+![No drive test user](../screenshots/Stage9/09-16-no-drive-test-user.png)
 
 The pairing of `09-13` (jane.doe **has** S:) against `09-16` (test.user does **not**) is the strongest single piece of evidence in the stage: it proves item-level targeting works in **both** directions — granting access to the authorized role and withholding it from everyone else. Same machine, same share on the network, different access based purely on group membership. Least privilege, made measurable.
 
@@ -151,7 +184,10 @@ INFO: The user "CORP\Administrator" does not have RSoP data.
 ## Notes for the rest of the project
 
 - The temp password originally used for Stage 8 bulk provisioning was only **12 characters** — below the new 14-char minimum. Any future runs of `New-LabUsers.ps1` (which now prompts for the password at runtime) must supply a 14+ character value or account creation will fail (this is the same mechanism that rejected the first `test.user` password — the policy working as intended).
-- Host↔guest file transfer was set up this stage via a **VirtualBox Shared Folder** (`D:\AD Lab\VM-Transfer` ↔ `\\VBOXSVR\VM-Transfer`), used to pull the `gpresult` HTML report onto the host. This will be the mechanism for moving any guest-generated artifacts into the repo. 📸 `09-17-shared-folder-config.png`
+- Host↔guest file transfer was set up this stage via a **VirtualBox Shared Folder** (`D:\AD Lab\VM-Transfer` ↔ `\\VBOXSVR\VM-Transfer`), used to pull the `gpresult` HTML report onto the host. This will be the mechanism for moving any guest-generated artifacts into the repo. 📸 [`09-17-shared-folder-config.png`](../screenshots/Stage9/09-17-shared-folder-config.png)
+
+![Shared folder config](../screenshots/Stage9/09-17-shared-folder-config.png)
+
 - The IT share doubled as a working transfer bridge during this stage (the report was copied through `\\DC01\IT-Share`), incidentally confirming the share functions for real multi-user file access, not just as a policy target.
 
 ---

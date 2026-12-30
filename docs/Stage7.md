@@ -20,7 +20,9 @@ Every object sitting in a default container is effectively **unreachable by OU-l
 
 The Type column in ADUC makes the distinction visible: default `Users` and `Computers` report `Container`, while `Domain Controllers` (the only default OU) reports `Organizational Unit`.
 
-📸 `07-01-aduc-default-containers.png` — the default tree with Advanced Features enabled, before any changes. Note the Type column distinguishing containers from the one default OU.
+📸 [`07-01-aduc-default-containers.png`](../screenshots/Stage7/07-01-aduc-default-containers.png) — the default tree with Advanced Features enabled, before any changes. Note the Type column distinguishing containers from the one default OU.
+
+![Aduc default containers](../screenshots/Stage7/07-01-aduc-default-containers.png)
 
 ---
 
@@ -60,8 +62,13 @@ Right-click the domain root (`corp.lab`) → **New → Organizational Unit** →
 
 **“Protect container from accidental deletion” left checked** (the default). This sets a deny-delete ACE on the object — a guardrail that has saved many an environment from a mis-click deleting an entire department of objects.
 
-📸 `07-02-new-ou-corp-dialog.png` — the New Object dialog with deletion protection visible
-📸 `07-03-corp-ou-created.png` — `CORP` present in the tree as a true OU
+📸 [`07-02-new-ou-corp-dialog.png`](../screenshots/Stage7/07-02-new-ou-corp-dialog.png) — the New Object dialog with deletion protection visible
+
+![New ou corp dialog](../screenshots/Stage7/07-02-new-ou-corp-dialog.png)
+
+📸 [`07-03-corp-ou-created.png`](../screenshots/Stage7/07-03-corp-ou-created.png) — `CORP` present in the tree as a true OU
+
+![Corp ou created](../screenshots/Stage7/07-03-corp-ou-created.png)
 
 ### 3. Build out the child OUs
 
@@ -69,7 +76,9 @@ Right-clicking **inside** the new `CORP` OU (placement is determined entirely by
 
 > **Note:** an OU named `Users` coexists fine with the default `Users` container. They are different object classes at different paths — `OU=Users,OU=CORP,DC=corp,DC=lab` vs `CN=Users,DC=corp,DC=lab`. AD addresses objects by distinguished name, not display name.
 
-📸 `07-04-ou-structure-complete.png` — full tree expanded; every object under CORP reports Type = Organizational Unit
+📸 [`07-04-ou-structure-complete.png`](../screenshots/Stage7/07-04-ou-structure-complete.png) — full tree expanded; every object under CORP reports Type = Organizational Unit
+
+![Ou structure complete](../screenshots/Stage7/07-04-ou-structure-complete.png)
 
 ### 4. Move CLIENT01 into OU=Workstations
 
@@ -79,8 +88,13 @@ Right-click `CLIENT01` → **Move…** → `CORP\Workstations`. (Move was chosen
 
 The move is non-destructive: the computer object's **distinguished name changes, but its identity (SID) and domain membership do not**. The client requires no action and notices nothing.
 
-📸 `07-05-client01-moved-to-workstations.png` — CLIENT01 resident in the Workstations OU
-📸 `07-06-computers-container-empty.png` — the default Computers container now empty, confirming the move
+📸 [`07-05-client01-moved-to-workstations.png`](../screenshots/Stage7/07-05-client01-moved-to-workstations.png) — CLIENT01 resident in the Workstations OU
+
+![Client01 moved to workstations](../screenshots/Stage7/07-05-client01-moved-to-workstations.png)
+
+📸 [`07-06-computers-container-empty.png`](../screenshots/Stage7/07-06-computers-container-empty.png) — the default Computers container now empty, confirming the move
+
+![Computers container empty](../screenshots/Stage7/07-06-computers-container-empty.png)
 
 ---
 

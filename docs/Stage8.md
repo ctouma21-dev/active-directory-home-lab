@@ -28,7 +28,9 @@ In **Active Directory Users and Computers**, right-clicked `OU=IT` → **New →
 - User logon name: `jane.doe@corp.lab` — this is the **UPN**, the modern login format
 - The pre-Windows 2000 field auto-filled `CORP\jane.doe` — the **sAMAccountName**, the legacy format. Both resolve to the same account at a login screen.
 
-📸 `08-01-new-user-jane-doe.png`
+📸 [`08-01-new-user-jane-doe.png`](../screenshots/Stage8/08-01-new-user-jane-doe.png)
+
+![New user jane doe](../screenshots/Stage8/08-01-new-user-jane-doe.png)
 
 On the password screen, set a temporary password and left only **User must change password at next logon** checked. This mirrors real onboarding: IT sets a temporary credential, the user replaces it on first login, and from that point only the user knows their password — which makes account activity attributable to the person (non-repudiation).
 
@@ -38,17 +40,23 @@ The other three checkboxes, for reference:
 - *Password never expires* — service accounts; a red flag on human accounts and a standard audit target (`Search-ADAccount -PasswordNeverExpires`)
 - *Account is disabled* — pre-staging hires before their start date, and the first step of offboarding (disable, don't delete, to preserve the SID and audit trail)
 
-📸 `08-02-jane-doe-created.png`
+📸 [`08-02-jane-doe-created.png`](../screenshots/Stage8/08-02-jane-doe-created.png)
+
+![Jane doe created](../screenshots/Stage8/08-02-jane-doe-created.png)
 
 ### 2. Verify onboarding end-to-end on the client
 
 Logged into CLIENT01 as `CORP\jane.doe` with the temporary password. Windows immediately required a password change — the *change at next logon* flag working as designed, not an error.
 
-📸 `08-03-jane-first-logon-password-change.png`
+📸 [`08-03-jane-first-logon-password-change.png`](../screenshots/Stage8/08-03-jane-first-logon-password-change.png)
+
+![Jane first logon password change](../screenshots/Stage8/08-03-jane-first-logon-password-change.png)
 
 After setting a new password, Windows built Jane's local profile (`C:\Users\jane.doe`). Verified the session with `whoami` → `corp\jane.doe`.
 
-📸 `08-04-jane-logged-in.png`
+📸 [`08-04-jane-logged-in.png`](../screenshots/Stage8/08-04-jane-logged-in.png)
+
+![Jane logged in](../screenshots/Stage8/08-04-jane-logged-in.png)
 
 Two things worth knowing here:
 
@@ -71,8 +79,13 @@ Then the two memberships that make it AGDLP:
 1. Added `jane.doe` to `SG-IT-Staff` (A → G)
 2. Added `SG-IT-Staff` as a member of `SG-Share-IT-RW` (G → DL)
 
-📸 `08-05-agdlp-groups-created.png`
-📸 `08-06-group-nesting.png`
+📸 [`08-05-agdlp-groups-created.png`](../screenshots/Stage8/08-05-agdlp-groups-created.png)
+
+![Agdlp groups created](../screenshots/Stage8/08-05-agdlp-groups-created.png)
+
+📸 [`08-06-group-nesting.png`](../screenshots/Stage8/08-06-group-nesting.png)
+
+![Group nesting](../screenshots/Stage8/08-06-group-nesting.png)
 
 The P — actual NTFS permissions on a share — is deferred until a file server exists (planned follow-on build). The payoff of the structure: when a share is created, `SG-Share-IT-RW` gets Modify **once**, and every current and future member of `SG-IT-Staff` inherits access. Onboarding a new IT hire becomes a single group-membership change.
 
@@ -136,7 +149,9 @@ Get-ADUser -Filter * -SearchBase "OU=Users,OU=CORP,DC=corp,DC=lab" -Properties D
 
 All four users present, each in the correct department OU.
 
-📸 `08-07-bulk-users-complete.png`
+📸 [`08-07-bulk-users-complete.png`](../screenshots/Stage8/08-07-bulk-users-complete.png)
+
+![Bulk users complete](../screenshots/Stage8/08-07-bulk-users-complete.png)
 
 ---
 
@@ -154,7 +169,9 @@ Set-ADUser -Identity jane.doe -Department IT
 
 Re-ran the verification; all four accounts now consistent.
 
-📸 `08-09-jane-dept-fixed.png`
+📸 [`08-09-jane-dept-fixed.png`](../screenshots/Stage8/08-09-jane-dept-fixed.png)
+
+![Jane dept fixed](../screenshots/Stage8/08-09-jane-dept-fixed.png)
 
 **Takeaway:** this is the case for scripted provisioning in miniature. Hand-created accounts drift in small ways that nobody notices until a report depends on the missing attribute; scripted accounts are identical by construction. Auditing for and correcting attribute gaps is exactly the kind of hygiene work that separates tidy directories from messy ones.
 

@@ -74,7 +74,9 @@ catch {
 - **`Read-Host -AsSecureString`** instead of the guide's hardcoded plaintext password. A plaintext credential committed to a public repo is a real-world security smell; prompting at runtime keeps secrets out of source control. (Security+: credential handling.)
 - **`-ChangePasswordAtLogon $true`** means even the admin doesn't know the user's permanent password — the user sets it themselves at first login. (Security+: least privilege, supports non-repudiation.)
 
-**End-to-end verification** — a green line on the DC only proves the *cmdlet didn't error*. The real test was on CLIENT01: logged in as `CORP\jane.doe` with the temp password and got the **"The user's password must be changed before signing in"** prompt, confirming the whole chain — authentication via Kerberos, plus `-ChangePasswordAtLogon` — actually fired on a separate machine. 📸 `10-02-forced-password-change-client01.png`
+**End-to-end verification** — a green line on the DC only proves the *cmdlet didn't error*. The real test was on CLIENT01: logged in as `CORP\jane.doe` with the temp password and got the **"The user's password must be changed before signing in"** prompt, confirming the whole chain — authentication via Kerberos, plus `-ChangePasswordAtLogon` — actually fired on a separate machine. 📸 [`10-02-forced-password-change-client01.png`](../screenshots/Stage10/10-02-forced-password-change-client01.png)
+
+![Forced password change client01](../screenshots/Stage10/10-02-forced-password-change-client01.png)
 
 ### 10.2 — Disable-LabUser.ps1 (offboarding)
 
@@ -91,7 +93,9 @@ Get-ADOrganizationalUnit -Filter 'Name -eq "Disabled"' | Select-Object Name,Dist
 # -> OU=Disabled,OU=CORP,DC=corp,DC=lab
 ```
 
-📸 `10-04-disabled-ou-created.png`
+📸 [`10-04-disabled-ou-created.png`](../screenshots/Stage10/10-04-disabled-ou-created.png)
+
+![Disabled ou created](../screenshots/Stage10/10-04-disabled-ou-created.png)
 
 The offboarding script:
 
@@ -133,7 +137,9 @@ The leading `Get-ADUser ... -ErrorAction Stop` does double duty: fetches the DN 
 Get-ADUser mark.lopez -Properties Enabled,Description | Select-Object Name,Enabled,Description,DistinguishedName
 ```
 
-Returned `Enabled : False`, the dated `Disabled 2026-06-15 - offboarded` description, and a DN now reading `...OU=Disabled,OU=CORP,...` — all three actions confirmed. 📸 `10-05-offboard-mark-lopez.png`
+Returned `Enabled : False`, the dated `Disabled 2026-06-15 - offboarded` description, and a DN now reading `...OU=Disabled,OU=CORP,...` — all three actions confirmed. 📸 [`10-05-offboard-mark-lopez.png`](../screenshots/Stage10/10-05-offboard-mark-lopez.png)
+
+![Offboard mark lopez](../screenshots/Stage10/10-05-offboard-mark-lopez.png)
 
 ### 10.3 — Get-LabUserReport.ps1 (reporting)
 
@@ -164,7 +170,9 @@ Search-ADAccount -AccountInactive -UsersOnly |
 
 **The skill is interpreting the output, not just running it.** The "never logged on" list included `krbtgt` and `Guest`. Those are **expected built-ins, not findings** — `krbtgt` is the Kerberos service account that never logs in interactively by design (its hash signs every ticket in the domain), and `Guest` is disabled by default. In a real audit you'd recognize and exclude them. The genuine signal is dormant *user* accounts: `mark.lopez`, `amy.chen`, `raj.patel` showed as never-logged-on, which weeks after creation would be a legitimate "are these still needed?" question. (Security+: dormant accounts are attack surface.)
 
-The two reports cross-checked cleanly — `mark.lopez` appeared in the stale list but was **absent** from the enabled-users CSV, because he'd just been disabled by the offboarding script. Consistent data, not staged. 📸 `10-06-user-inventory-report.png`
+The two reports cross-checked cleanly — `mark.lopez` appeared in the stale list but was **absent** from the enabled-users CSV, because he'd just been disabled by the offboarding script. Consistent data, not staged. 📸 [`10-06-user-inventory-report.png`](../screenshots/Stage10/10-06-user-inventory-report.png)
+
+![User inventory report](../screenshots/Stage10/10-06-user-inventory-report.png)
 
 All three scripts plus the Stage 8 artifacts now live in `D:\AD Lab\active-directory-home-lab\scripts\`.
 
@@ -176,7 +184,9 @@ All three scripts plus the Stage 8 artifacts now live in `D:\AD Lab\active-direc
 
 ### Symptom
 
-The very first run of `Reset-LabPassword.ps1` produced **contradictory output**: a red error from `Set-ADAccountPassword` saying the password *"does not meet the length, complexity, or history requirement of the domain,"* immediately followed by a **green "Reset complete for jane.doe."** The script claimed success on an operation that had just failed. 📸 `10-01-reset-password-script-error-handling.png` (before/after)
+The very first run of `Reset-LabPassword.ps1` produced **contradictory output**: a red error from `Set-ADAccountPassword` saying the password *"does not meet the length, complexity, or history requirement of the domain,"* immediately followed by a **green "Reset complete for jane.doe."** The script claimed success on an operation that had just failed. 📸 [`10-01-reset-password-script-error-handling.png`](../screenshots/Stage10/10-01-reset-password-script-error-handling.png) (before/after)
+
+![Reset password script error handling](../screenshots/Stage10/10-01-reset-password-script-error-handling.png)
 
 ### Root cause — two layers
 
